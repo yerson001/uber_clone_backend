@@ -61,6 +61,4 @@ export class UsersController {
     ) {
         return this.usersService.updateWithImage(file, id, user);
     }
-    
-
 }

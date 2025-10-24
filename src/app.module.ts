@@ -5,42 +5,31 @@ import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { RolesModule } from './roles/roles.module';
-import { SocketModule } from './socket/socket.module';
-import { DriversPositionModule } from './drivers_position/drivers_position.module';
-import { ClientRequestsModule } from './client_requests/client_requests.module';
-import { TimeAndDistanceValuesModule } from './time_and_distance_values/time_and_distance_values.module';
-import { DriverTripOffersModule } from './driver_trip_offers/driver_trip_offers.module';
-import { DriverCarInfoModule } from './driver_car_info/driver_car_info.module';
-import { ConfigModule } from '@nestjs/config';
-import { FirebaseModule } from './firebase/firebase.module';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+
 
 
 
 @Module({
   imports: [
-TypeOrmModule.forRoot({
-  type: 'mysql',
-  host: '127.0.0.1',  // Usar 127.0.0.1 o localhost para conectar a la BD en Docker desde tu máquina
-  port: 3306,
-  username: 'root',
-  password: 'char5524',
-  database: 'my_db',
-  entities: [__dirname + '/**/*.entity{.ts,.js}'],
-  synchronize: true,
-}),
-
-
-    ConfigModule.forRoot({ cache: true , isGlobal: true,}),
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: 'mysql',
+        host: configService.get<string>('DB_HOST'),
+        port: configService.get<number>('DB_PORT'),
+        username: configService.get<string>('DB_USERNAME'),
+        password: configService.get<string>('DB_PASSWORD'),
+        database: configService.get<string>('DB_DATABASE'),
+        entities: [__dirname + '/**/*.entity{.ts,.js}'],
+        synchronize: true, // ¡Cuidado! Ideal para desarrollo, no para producción.
+      }),
+    }),
     UsersModule,
     AuthModule,
     RolesModule,
-    SocketModule,
-    DriversPositionModule,
-    ClientRequestsModule,
-    TimeAndDistanceValuesModule,
-    DriverTripOffersModule,
-    DriverCarInfoModule,
-    FirebaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
